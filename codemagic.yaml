@@ -1,1 +1,38 @@
-
+workflows:
+  ios-simbridge:
+    name: SimBridge iOS IPA (CallKit)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+      - name: Generate Xcode project
+        script: |
+          cd ios-app
+          xcodegen generate
+      - name: Build unsigned SimBridge.app (arm64 iOS)
+        script: |
+          cd ios-app
+          xcodebuild \
+            -project SimBridge.xcodeproj \
+            -scheme SimBridge \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+      - name: Package SimBridge.ipa
+        script: |
+          cd ios-app
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/SimBridge.app dist/Payload/
+          cd dist
+          zip -qr ../SimBridge.ipa Payload
+          ls -lh ../SimBridge.ipa
+    artifacts:
+      - ios-app/SimBridge.ipa
