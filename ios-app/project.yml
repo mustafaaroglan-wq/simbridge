@@ -1,0 +1,39 @@
+name: SimBridge
+options:
+  bundleIdPrefix: com.simbridge
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.4"
+  generateEmptyDirectories: false
+
+targets:
+  SimBridge:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Sources
+    resources:
+      - path: Resources
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simbridge.ios
+        PRODUCT_NAME: SimBridge
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Manual
+        ENABLE_BITCODE: NO
+        INFOPLIST_FILE: Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    frameworks:
+      - sdk: CallKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: WebKit.framework
+      - sdk: UserNotifications.framework
+      - sdk: UIKit.framework
