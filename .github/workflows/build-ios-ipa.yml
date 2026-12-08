@@ -1,0 +1,55 @@
+name: Build SimBridge iOS IPA (CallKit)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios-app/**'
+      - '.github/workflows/build-ios-ipa.yml'
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios-app
+        run: xcodegen generate
+
+      - name: Build unsigned SimBridge.app (arm64 iOS)
+        working-directory: ios-app
+        run: |
+          xcodebuild \
+            -project SimBridge.xcodeproj \
+            -scheme SimBridge \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package SimBridge.ipa
+        working-directory: ios-app
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/SimBridge.app dist/Payload/
+          cd dist
+          zip -qr ../SimBridge.ipa Payload
+          ls -lh ../SimBridge.ipa
+
+      - name: Upload SimBridge.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimBridge-iOS-IPA
+          path: ios-app/SimBridge.ipa
+          retention-days: 30
